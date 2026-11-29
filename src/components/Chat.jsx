@@ -3,6 +3,9 @@ import ReactMarkdown from "react-markdown";
 
 const WELCOME = "¡Hola! Soy el asistente de Academia Esparta. Te ayudo con nuestros programas, requisitos e inscripciones.";
 const SUGGESTIONS = ["Ver programas", "Consultar requisitos", "Cómo me inscribo"];
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "https://esparta-chat-api-01.azurewebsites.net"
+).replace(/\/+$/, "");
 
 function AssistantAvatar({ className = "" }) {
   return (
@@ -148,7 +151,7 @@ export default function Chat() {
     setInput("");
     setLoading(true);
     try {
-      const res = await fetch("/api/chat", {
+      const res = await fetch(`${API_BASE_URL}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message, conversationId }),

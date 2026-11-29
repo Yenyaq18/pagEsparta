@@ -3,17 +3,17 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/Pagina-Esparta/',
+  base: '/pagEsparta/',
   server: {
     proxy: {
       '/api': {
         target: 'http://localhost:3001',
         changeOrigin: true,
       },
-      '/Pagina-Esparta/api': {
+      '/pagEsparta/api': {
         target: 'http://localhost:3001',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/Pagina-Esparta/, ''),
+        rewrite: (path) => path.replace(/^\/pagEsparta/, ''),
       },
     },
   },
