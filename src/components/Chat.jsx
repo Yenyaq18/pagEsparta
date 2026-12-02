@@ -36,6 +36,7 @@ export default function Chat() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [isListening, setIsListening] = useState(false);
   const [voiceError, setVoiceError] = useState("");
   const [conversationId, setConversationId] = useState(null);
@@ -43,6 +44,7 @@ export default function Chat() {
   const inputRef = useRef(null);
   const launcherRef = useRef(null);
   const recognitionRef = useRef(null);
+  const voiceEnabledRef = useRef(true);
   const wasOpenRef = useRef(false);
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export default function Chat() {
   }, []);
 
   function speak(replyText) {
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+    if (!voiceEnabledRef.current || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
     window.speechSynthesis.cancel();
     const clean = replyText.replace(/[#*_`>-]/g, "");
     const utterance = new SpeechSynthesisUtterance(clean);
@@ -86,6 +88,16 @@ export default function Chat() {
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
     window.speechSynthesis.speak(utterance);
+  }
+
+  function toggleVoiceOutput() {
+    const enabled = !voiceEnabledRef.current;
+    voiceEnabledRef.current = enabled;
+    setVoiceEnabled(enabled);
+    if (!enabled) {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
   }
 
   function toggleVoiceInput() {
@@ -181,9 +193,26 @@ export default function Chat() {
                 <strong>Asistente Esparta</strong>
                 <small>
                   <span className="chat__dot" aria-hidden="true" />
-                  {loading ? "Consultando agente..." : isSpeaking ? "Respondiendo por voz..." : isListening ? "Escuchando tu pregunta..." : "En línea · Listo para ayudarte"}
+                  {loading ? "Consultando agente..." : isSpeaking ? "Respondiendo por voz..." : isListening ? "Escuchando tu pregunta..." : voiceEnabled ? "En línea · Listo para ayudarte" : "Voz desactivada · En línea"}
                 </small>
               </div>
+              <button
+                className={`chat__voice-toggle${voiceEnabled ? "" : " is-muted"}`}
+                type="button"
+                onClick={toggleVoiceOutput}
+                aria-label={voiceEnabled ? "Desactivar voz de respuestas" : "Activar voz de respuestas"}
+                aria-pressed={voiceEnabled}
+                title={voiceEnabled ? "Desactivar voz de respuestas" : "Activar voz de respuestas"}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+                  {voiceEnabled ? (
+                    <><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" /></>
+                  ) : (
+                    <path d="m16 9 5 6m0-6-5 6" />
+                  )}
+                </svg>
+              </button>
               <button className="chat__close" type="button" onClick={() => setIsOpen(false)} aria-label="Cerrar asistente">
                 &times;
               </button>
